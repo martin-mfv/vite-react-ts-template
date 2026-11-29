@@ -1,0 +1,21 @@
+# Dependency và build
+node_modules
+dist
+dist-ssr
+*.tsbuildinfo
+
+# Test
+coverage
+playwright-report
+test-results
+blob-report
+
+# Môi trường (chỉ commit .env.example)
+.env
+.env.*
+!.env.example
+
+# Hệ điều hành và editor
+.DS_Store
+*.local
+.idea

@@ -1,0 +1,3 @@
+# Mọi đường dẫn /app/* trả về khung SPA rỗng (noindex), React Router vẽ màn hình phía trình duyệt.
+/app      /app-shell.html  200
+/app/*    /app-shell.html  200

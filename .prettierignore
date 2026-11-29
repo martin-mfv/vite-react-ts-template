@@ -1,0 +1,12 @@
+dist
+dist-ssr
+coverage
+playwright-report
+test-results
+package-lock.json
+public/mockServiceWorker.js
+# File cấu hình không phải JS/CSS/Markdown: Prettier không hiểu, giữ nguyên.
+docker/*.inc
+docker/*.conf
+public/_headers
+public/_redirects
