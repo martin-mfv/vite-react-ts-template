@@ -28,9 +28,9 @@ jobs:
 
       - uses: changesets/action@v2
         with:
-          version: npm run version-packages
-          publish: npm run release
-          title: 'chore(release): version packages'
-          commit: 'chore(release): version packages'
+          version-script: npm run version-packages
+          publish-script: npm run release
+          pr-title: 'chore(release): version packages'
+          commit-message: 'chore(release): version packages'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
