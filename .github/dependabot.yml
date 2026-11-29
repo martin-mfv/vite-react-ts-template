@@ -8,6 +8,10 @@ updates:
       # Gom bản vá và bản nhỏ vào một PR mỗi tuần; bản lớn (major) tách riêng để xem kỹ.
       minor-and-patch:
         update-types: [minor, patch]
+    ignore:
+      # TypeScript 7 hiện chưa tương thích với typescript-eslint (peer typescript < 6.1).
+      - dependency-name: typescript
+        update-types: [version-update:semver-major]
   - package-ecosystem: github-actions
     directory: /
     schedule:

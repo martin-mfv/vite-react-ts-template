@@ -32,7 +32,8 @@ Template có sẵn:
 16. [CI và cập nhật dependency](#16-ci-và-cập-nhật-dependency)
 17. [Quy ước code](#17-quy-ước-code)
 18. [Ghi chú về lựa chọn kỹ thuật](#18-ghi-chú-về-lựa-chọn-kỹ-thuật)
-19. [Xử lý sự cố](#19-xử-lý-sự-cố)
+19. [Release chuyên nghiệp (Changesets)](#19-release-chuyên-nghiệp-changesets)
+20. [Xử lý sự cố](#20-xử-lý-sự-cố)
 
 ---
 
@@ -599,7 +600,7 @@ Mỗi pull request sẽ có một bản Preview riêng trên Cloudflare Pages, r
 
 Nên bật branch protection cho `main` để bắt buộc các job này xanh trước khi merge.
 
-`.github/dependabot.yml` mở PR cập nhật mỗi tuần cho npm (gom bản nhỏ vào một PR, bản lớn tách riêng) và mỗi tháng cho GitHub Actions và Docker. CI chạy trên PR đó, xanh thì merge.
+`.github/dependabot.yml` mở PR cập nhật mỗi tuần cho npm (gom bản nhỏ vào một PR, bản lớn tách riêng) và mỗi tháng cho GitHub Actions và Docker. CI chạy trên PR đó, xanh thì merge. Riêng `typescript` major hiện được ignore do `typescript-eslint` chưa hỗ trợ TypeScript 7.
 
 ---
 
@@ -634,7 +635,30 @@ VS Code: cài các extension được gợi ý khi mở dự án (`.vscode/exten
 
 ---
 
-## 19. Xử lý sự cố
+## 19. Release chuyên nghiệp (Changesets)
+
+Template dùng **Changesets** để quản lý version và changelog theo chuẩn release:
+
+1. Khi thay đổi cần release, chạy:
+
+   ```bash
+   npm run changeset
+   ```
+
+   Chọn loại bump (`patch` / `minor` / `major`) và ghi mô tả ngắn.
+
+2. Commit cả file trong `.changeset/*.md` cùng code thay đổi.
+3. Khi merge vào `main`, workflow `.github/workflows/release.yml` sẽ:
+   - mở/cập nhật PR `chore(release): version packages` (bump version + cập nhật `CHANGELOG.md`);
+   - sau khi PR release được merge, tự tạo tag và GitHub Release.
+
+Lệnh liên quan:
+
+- `npm run changeset`: tạo changeset mới
+- `npm run version-packages`: áp changeset vào `package.json` + changelog
+- `npm run release`: publish/tag qua Changesets action
+
+## 20. Xử lý sự cố
 
 | Triệu chứng                                                    | Cách xử lý                                                                                                                                   |
 | -------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
