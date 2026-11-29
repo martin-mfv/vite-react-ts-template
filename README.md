@@ -636,16 +636,17 @@ VS Code: cài các extension được gợi ý khi mở dự án (`.vscode/exten
 
 ## 19. Xử lý sự cố
 
-| Triệu chứng                                                    | Cách xử lý                                                                                                       |
-| -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `Vite requires Node.js version 20.19+ or 22.12+`               | Node trên máy quá cũ. Dùng Node 26 (`fnm use`) hoặc chạy bằng Docker                                             |
-| Docker DEV sửa file không thấy cập nhật                        | `compose.yml` đã bật `VITE_USE_POLLING=true`. Kiểm tra file nằm trong thư mục được mount                         |
-| Docker DEV báo thiếu package sau khi thêm dependency           | `docker compose build dev` rồi `docker compose up dev -V`                                                        |
-| `npm ci` báo thiếu binding của Rolldown hoặc Tailwind trên máy | Xóa `node_modules` rồi chạy `npm ci` lại. Nếu vẫn lỗi: `npm install` để npm bổ sung package cho nền tảng của bạn |
-| Trang `/app` gọi API bị chặn                                   | Thêm domain API vào `connect-src` trong `public/_headers`                                                        |
-| Console báo vi phạm CSP                                        | Thư viện mới dùng `eval` hoặc script inline. Tìm cấu hình tắt tính năng đó, không nới CSP                        |
-| Cổng 5173 hoặc 8080 đang bận                                   | Đổi cổng bên trái trong `compose.yml`, ví dụ `'5174:5173'`                                                       |
-| E2E không tìm thấy trình duyệt                                 | `npx playwright install` hoặc chạy e2e bằng image Playwright (mục 13)                                            |
+| Triệu chứng                                                    | Cách xử lý                                                                                                                                   |
+| -------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Vite requires Node.js version 20.19+ or 22.12+`               | Node trên máy quá cũ. Dùng Node 26 (`fnm use`) hoặc chạy bằng Docker                                                                         |
+| Docker DEV sửa file không thấy cập nhật                        | `compose.yml` đã bật `VITE_USE_POLLING=true`. Kiểm tra file nằm trong thư mục được mount                                                     |
+| Docker DEV báo thiếu package sau khi thêm dependency           | `docker compose build dev` rồi `docker compose up dev -V`                                                                                    |
+| `npm ci` báo thiếu binding của Rolldown hoặc Tailwind trên máy | Xóa `node_modules` rồi chạy `npm ci` lại. Nếu vẫn lỗi: `npm install` để npm bổ sung package cho nền tảng của bạn                             |
+| Trang `/app` gọi API bị chặn                                   | Thêm domain API vào `connect-src` trong `public/_headers`                                                                                    |
+| Console báo vi phạm CSP                                        | Thư viện mới dùng `eval` hoặc script inline. Tìm cấu hình tắt tính năng đó, không nới CSP                                                    |
+| Console báo `[mock] Không bật được API giả (MSW)`              | Trình duyệt chặn Service Worker (chế độ riêng tư, trình duyệt nhúng). App vẫn chạy nhưng không có API giả. Mở bằng cửa sổ trình duyệt thường |
+| Cổng 5173 hoặc 8080 đang bận                                   | Đổi cổng bên trái trong `compose.yml`, ví dụ `'5174:5173'`                                                                                   |
+| E2E không tìm thấy trình duyệt                                 | `npx playwright install` hoặc chạy e2e bằng image Playwright (mục 13)                                                                        |
 
 ---
 
