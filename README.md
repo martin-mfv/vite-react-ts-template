@@ -485,7 +485,7 @@ Template dùng **Changesets** để quản lý version và changelog theo chuẩ
 Lệnh liên quan:
 
 - `npm run changeset`: tạo changeset mới
-- `npm run version-packages`: áp changeset vào `package.json` + changelog
+- `npm run version-packages`: áp changeset vào `package.json`, `package-lock.json` + changelog
 - `npm run release`: publish/tag qua Changesets action
 
 ## 17. Xử lý sự cố

@@ -12,7 +12,7 @@
     "build:spa": "tsc -b && cross-env NODE_ENV=production vite build",
     "preview": "vite preview",
     "changeset": "changeset",
-    "version-packages": "changeset version",
+    "version-packages": "changeset version && npm install --package-lock-only --no-fund --no-audit",
     "release": "changeset publish",
     "typecheck": "tsc -b",
     "lint": "eslint .",
