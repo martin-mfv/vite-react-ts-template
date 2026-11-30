@@ -146,7 +146,7 @@ Mở <http://localhost:5173>, trang hiện chữ **Hello world**. Chữ này l�
 | `npm run test:e2e`                        | Chạy e2e Playwright (cần `npm run build` trước)                  |
 | `npm run check`                           | typecheck + lint + format:check + test, chạy trước khi đẩy code  |
 
-Mỗi lệnh tự đặt `NODE_ENV`: build là `production`, test là `test`, dev server là `development`.
+Mỗi lệnh tự đặt `NODE_ENV` qua `cross-env` (chạy được cả trên Windows): build là `production`, test là `test`, dev server là `development`.
 
 ---
 
