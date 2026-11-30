@@ -5,10 +5,12 @@
 #   docker build --target prod -t app:prod .   -> build tĩnh, phục vụ bằng nginx (cổng 8080)
 # Thường không cần gõ lệnh trên: dùng `docker compose` (xem compose.yml và README).
 
-ARG NODE_VERSION=26
+# Image Playwright có sẵn Node 26 (khớp .nvmrc) và Chromium, Firefox, WebKit để chạy e2e trong container.
+# Phiên bản phải trùng với @playwright/test trong package-lock.json.
+ARG PLAYWRIGHT_VERSION=1.65.1
 
-# ---------- base: Node + thư mục làm việc ----------
-FROM node:${NODE_VERSION}-alpine AS base
+# ---------- base: Node + trình duyệt Playwright + thư mục làm việc ----------
+FROM mcr.microsoft.com/playwright:v${PLAYWRIGHT_VERSION}-noble AS base
 WORKDIR /app
 
 # ---------- deps: cài dependency theo lockfile (cache lại khi package*.json không đổi) ----------

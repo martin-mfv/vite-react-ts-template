@@ -61,7 +61,7 @@ Phiên bản dưới đây là bản đã cài lúc tạo template, khóa trong 
 | Mock API             | MSW                                                                    | 3.0         |
 | Accessibility test   | axe-core, @axe-core/playwright                                         | 4.14        |
 | E2E test             | Playwright (Chromium, Firefox, WebKit)                                 | 1.65        |
-| Chạy thử             | Docker multi-stage (Node 26 Alpine, nginx unprivileged)                |             |
+| Chạy thử             | Docker multi-stage (image Playwright Node 26, nginx unprivileged)      |             |
 | Hosting              | Cloudflare Pages                                                       |             |
 
 ---
@@ -507,6 +507,12 @@ npm run build && npm run test:e2e
 
 Bộ e2e có sẵn kiểm tra: HTML prerender có nội dung, chuyển trang, chặn `/app` khi chưa đăng nhập, form dùng được bằng bàn phím, không có lỗi axe, không có lỗi console (gồm vi phạm CSP).
 
+Chạy e2e trong container DEV (đang chạy `docker compose up dev`), không cần cài trình duyệt trên máy. Image DEV dựng từ image Playwright nên có sẵn Chromium, Firefox, WebKit:
+
+```bash
+docker compose exec dev sh -c 'npm run build && npm run test:e2e'
+```
+
 Chạy e2e vào bản Docker PROD (giống production nhất, có CSP thật), không cần cài trình duyệt trên máy:
 
 ```bash
@@ -517,7 +523,7 @@ docker compose up -d --build prod
 docker run --rm --ipc=host --add-host=host.docker.internal:host-gateway -v "$PWD":/app -w /app -e E2E_BASE_URL=http://host.docker.internal:8080 mcr.microsoft.com/playwright:v1.65.1-noble npx playwright test
 ```
 
-Phiên bản image Playwright phải trùng với `@playwright/test` trong `package.json`.
+Phiên bản image Playwright (ở lệnh trên và `ARG PLAYWRIGHT_VERSION` trong `Dockerfile`) phải trùng với `@playwright/test` trong `package-lock.json`.
 
 ---
 
@@ -527,6 +533,7 @@ Một `Dockerfile` multi-stage:
 
 | Stage   | Nội dung                                          | Dùng khi                |
 | ------- | ------------------------------------------------- | ----------------------- |
+| `base`  | Image Playwright (Node 26, 3 trình duyệt)         | Dùng chung              |
 | `deps`  | `npm ci` theo lockfile                            | Dùng chung, có cache    |
 | `dev`   | Vite dev server, cổng 5173                        | Phát triển              |
 | `build` | `npm run build`                                   | Trung gian              |
@@ -540,7 +547,7 @@ docker compose up dev
 docker compose up --build prod
 ```
 
-- **DEV:** mount thư mục code vào container để hot reload. `node_modules` nằm trong volume riêng của container. Sau khi sửa `package.json`, chạy `docker compose build dev` rồi `docker compose up dev -V` để cài lại.
+- **DEV:** mount thư mục code vào container để hot reload. `node_modules` nằm trong volume riêng của container. Sau khi sửa `package.json`, chạy `docker compose build dev` rồi `docker compose up dev -V` để cài lại. Chạy e2e trong container bằng `docker compose exec dev sh -c 'npm run build && npm run test:e2e'` (mục 13). `init: true` trong `compose.yml` dọn tiến trình zombie sau mỗi lần chạy, nếu thiếu thì lần chạy sau Vite báo `Found another Vite preview process`.
 - **PROD:** nginx mô phỏng Cloudflare Pages: trang prerender, `/app/*` trả `app-shell.html`, đường dẫn lạ trả 404 thật, header bảo mật giống `public/_headers`.
 - Biến `VITE_*` của PROD truyền qua build-arg, ví dụ:
 
