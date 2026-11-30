@@ -2,13 +2,12 @@
 
 Template khởi tạo frontend **React + TypeScript + Tailwind CSS**, dựng bằng **Vite**, host miễn phí trên **Cloudflare Pages**.
 
-Template có sẵn:
+Template chỉ có một trang Hello world, chữ lấy từ API giả (MSW), được prerender thành HTML tĩnh có meta SEO. Mục đích: tạo dự án mới từ template rồi áp design system riêng của dự án. Template có sẵn:
 
-- **SEO cho trang công khai:** trang công khai được prerender thành HTML tĩnh, có title, description, canonical, Open Graph, `sitemap.xml` và `robots.txt`.
-- **Phần ứng dụng sau đăng nhập** chạy dạng SPA và được gắn `noindex`.
-- **Accessibility:** component dùng React Aria, có kiểm tra axe trong cả unit test và e2e.
-- **Công cụ phát triển:** lint, format, unit test, e2e trên 3 trình duyệt, Docker DEV/PROD, CI GitHub Actions và Dependabot.
-- **Chỗ cắm xác thực:** gắn SuperTokens, Cloudflare Access hoặc dịch vụ khác mà không phải sửa router và các màn hình.
+- **Lib đã cài sẵn:** TanStack Query (đang dùng cho trang Hello world), TanStack Router, React Aria Components, React Hook Form + Zod, lucide-react, Motion. Các lib chưa dùng thì chưa nối vào code.
+- **SEO:** trang chủ được prerender, có title, description, canonical, Open Graph, `sitemap.xml`, `robots.txt` và trang 404 thật.
+- **Gọi API:** `apiFetch`, `ApiError`, cấu hình TanStack Query và API giả MSW cho dev, test.
+- **Công cụ phát triển:** lint, format, unit test, e2e trên 3 trình duyệt, kiểm tra accessibility bằng axe, Docker DEV/PROD, CI GitHub Actions và Dependabot.
 
 ---
 
@@ -19,21 +18,18 @@ Template có sẵn:
 3. [Chạy dự án](#3-chạy-dự-án)
 4. [Các lệnh npm](#4-các-lệnh-npm)
 5. [Cấu trúc thư mục](#5-cấu-trúc-thư-mục)
-6. [Thêm trang mới](#6-thêm-trang-mới)
-7. [SEO và prerender](#7-seo-và-prerender)
-8. [Gọi API](#8-gọi-api)
-9. [Form và validate](#9-form-và-validate)
-10. [Giao diện, accessibility, animation](#10-giao-diện-accessibility-animation)
-11. [Gắn xác thực thật](#11-gắn-xác-thực-thật)
-12. [Biến môi trường](#12-biến-môi-trường)
-13. [Test](#13-test)
-14. [Docker](#14-docker)
-15. [Deploy lên Cloudflare Pages](#15-deploy-lên-cloudflare-pages)
-16. [CI và cập nhật dependency](#16-ci-và-cập-nhật-dependency)
-17. [Quy ước code](#17-quy-ước-code)
-18. [Ghi chú về lựa chọn kỹ thuật](#18-ghi-chú-về-lựa-chọn-kỹ-thuật)
-19. [Release chuyên nghiệp (Changesets)](#19-release-chuyên-nghiệp-changesets)
-20. [Xử lý sự cố](#20-xử-lý-sự-cố)
+6. [SEO và prerender](#6-seo-và-prerender)
+7. [Gọi API](#7-gọi-api)
+8. [Giao diện và lib cài sẵn](#8-giao-diện-và-lib-cài-sẵn)
+9. [Biến môi trường](#9-biến-môi-trường)
+10. [Test](#10-test)
+11. [Docker](#11-docker)
+12. [Deploy lên Cloudflare Pages](#12-deploy-lên-cloudflare-pages)
+13. [CI và cập nhật dependency](#13-ci-và-cập-nhật-dependency)
+14. [Quy ước code](#14-quy-ước-code)
+15. [Ghi chú về lựa chọn kỹ thuật](#15-ghi-chú-về-lựa-chọn-kỹ-thuật)
+16. [Release chuyên nghiệp (Changesets)](#16-release-chuyên-nghiệp-changesets)
+17. [Xử lý sự cố](#17-xử-lý-sự-cố)
 
 ---
 
@@ -78,15 +74,14 @@ gh repo create ten-du-an-moi --template martin-mfv/vite-react-ts-template --priv
 
 Sau khi tạo, đổi những chỗ mang tên template:
 
-| File                          | Đổi gì                                            |
-| ----------------------------- | ------------------------------------------------- |
-| `package.json`                | `name`                                            |
-| `src/app/seo.ts`              | `SITE_NAME`, mô tả từng trang trong `publicPages` |
-| `index.html`                  | `<title>` mặc định                                |
-| `public/favicon.svg`          | Logo                                              |
-| `src/shared/styles/index.css` | Màu, font, bo góc trong `@theme`                  |
-| `src/pages/*`                 | Nội dung landing, điều khoản                      |
-| `LICENSE`                     | Tên chủ sở hữu, nếu cần                           |
+| File                          | Đổi gì                                  |
+| ----------------------------- | --------------------------------------- |
+| `package.json`                | `name`                                  |
+| `src/app/seo.ts`              | `SITE_NAME`, mô tả trang chủ            |
+| `public/favicon.svg`          | Logo                                    |
+| `src/shared/styles/index.css` | Design token của dự án trong `@theme`   |
+| `src/app/App.tsx`             | Thay trang Hello world bằng app của bạn |
+| `LICENSE`                     | Tên chủ sở hữu, nếu cần                 |
 
 Template là bản sao. Khi template được sửa, các dự án đã tạo trước đó không tự nhận thay đổi. Nếu muốn lấy một cải tiến, hãy so sánh và chép tay phần cần thiết.
 
@@ -130,31 +125,28 @@ cp .env.example .env
 npm run dev
 ```
 
-### Thử nhanh luồng có sẵn
-
-1. Vào `/` (landing có animation), `/terms`, `/login`.
-2. Vào `/app`. Vì chưa đăng nhập, bạn bị chuyển sang `/login?redirect=...`.
-3. Nhập email bất kỳ (bản demo), bạn được đưa về `/app`. Ô "Trạng thái API" lấy dữ liệu từ API giả (MSW).
-4. Bấm "Đăng xuất".
+Mở <http://localhost:5173>, trang hiện chữ **Hello world**. Chữ này lấy từ `GET /hello` của API giả trong `src/mocks/handlers.ts` (cần `VITE_ENABLE_MOCKS=true`, có sẵn trong `.env.example`).
 
 ---
 
 ## 4. Các lệnh npm
 
-| Lệnh                                      | Việc làm                                                               |
-| ----------------------------------------- | ---------------------------------------------------------------------- |
-| `npm run dev`                             | Chạy Vite dev server ở cổng 5173                                       |
-| `npm run build`                           | Kiểm tra kiểu, build production, prerender trang công khai vào `dist/` |
-| `npm run build:spa`                       | Build không prerender (debug nhanh)                                    |
-| `npm run preview`                         | Phục vụ `dist/` ở cổng 4173 để xem bản build                           |
-| `npm run typecheck`                       | Kiểm tra kiểu TypeScript                                               |
-| `npm run lint` / `npm run lint:fix`       | Chạy ESLint / tự sửa lỗi sửa được                                      |
-| `npm run format` / `npm run format:check` | Định dạng code bằng Prettier / chỉ kiểm tra                            |
-| `npm run test`                            | Chạy unit test một lần                                                 |
-| `npm run test:watch`                      | Chạy unit test và chạy lại khi sửa file                                |
-| `npm run test:coverage`                   | Unit test kèm báo cáo coverage (`coverage/`)                           |
-| `npm run test:e2e`                        | Chạy e2e Playwright (cần `npm run build` trước)                        |
-| `npm run check`                           | typecheck + lint + format:check + test, chạy trước khi đẩy code        |
+| Lệnh                                      | Việc làm                                                         |
+| ----------------------------------------- | ---------------------------------------------------------------- |
+| `npm run dev`                             | Chạy Vite dev server ở cổng 5173                                 |
+| `npm run build`                           | Kiểm tra kiểu, build production, prerender trang chủ vào `dist/` |
+| `npm run build:spa`                       | Build không prerender (debug nhanh)                              |
+| `npm run preview`                         | Phục vụ `dist/` ở cổng 4173 để xem bản build                     |
+| `npm run typecheck`                       | Kiểm tra kiểu TypeScript                                         |
+| `npm run lint` / `npm run lint:fix`       | Chạy ESLint / tự sửa lỗi sửa được                                |
+| `npm run format` / `npm run format:check` | Định dạng code bằng Prettier / chỉ kiểm tra                      |
+| `npm run test`                            | Chạy unit test một lần                                           |
+| `npm run test:watch`                      | Chạy unit test và chạy lại khi sửa file                          |
+| `npm run test:coverage`                   | Unit test kèm báo cáo coverage (`coverage/`)                     |
+| `npm run test:e2e`                        | Chạy e2e Playwright (cần `npm run build` trước)                  |
+| `npm run check`                           | typecheck + lint + format:check + test, chạy trước khi đẩy code  |
+
+Mỗi lệnh tự đặt `NODE_ENV`: build là `production`, test là `test`, dev server là `development`.
 
 ---
 
@@ -170,41 +162,26 @@ npm run dev
 │   └── security-headers.inc    # Header bảo mật dùng chung
 ├── e2e/                        # Test Playwright
 ├── public/
-│   ├── _headers                # Header HTTP trên Cloudflare Pages (CSP, cache, noindex)
-│   ├── _redirects              # /app/* -> app-shell.html
+│   ├── _headers                # Header HTTP trên Cloudflare Pages (CSP, cache)
 │   ├── favicon.svg
 │   └── mockServiceWorker.js    # Sinh bởi MSW, không sửa tay
 ├── scripts/
-│   └── prerender.ts            # Sinh HTML tĩnh, sitemap, robots sau khi build
+│   └── prerender.ts            # Sinh index.html, 404.html, sitemap, robots sau khi build
 ├── src/
-│   ├── app/                    # Lắp ráp ứng dụng
-│   │   ├── App.tsx             # Gắn provider (Query, Auth, Router)
-│   │   ├── RootLayout.tsx      # Header, footer, cập nhật meta khi chuyển trang
-│   │   ├── router.tsx          # Khai báo route, chặn /app khi chưa đăng nhập
+│   ├── app/
+│   │   ├── App.tsx             # Trang Hello world
 │   │   ├── queryClient.ts      # Cấu hình TanStack Query
-│   │   └── seo.ts              # Meta SEO của từng trang
-│   ├── pages/                  # Trang công khai, được prerender
-│   │   ├── landing/
-│   │   ├── legal/
-│   │   ├── login/
-│   │   └── not-found/
-│   ├── features/               # Tính năng, chủ yếu sau đăng nhập
-│   │   ├── app-shell/          # Khung chung của /app
-│   │   ├── auth/               # Form đăng nhập
-│   │   └── dashboard/          # Ví dụ màn lazy-load có gọi API
-│   ├── shared/                 # Dùng chung, không phụ thuộc feature
-│   │   ├── api/                # apiFetch, ApiError, query mẫu
-│   │   ├── auth/               # Chỗ cắm xác thực (interface + bản demo)
-│   │   ├── hooks/
-│   │   ├── lib/                # env, zod, safeRedirect
-│   │   ├── styles/index.css    # Tailwind + design token
-│   │   └── ui/                 # Button, Link, TextField, Reveal (bọc React Aria)
+│   │   └── seo.ts              # Meta SEO của trang chủ và trang 404
+│   ├── shared/
+│   │   ├── api/                # apiFetch, ApiError, query mẫu (hello.ts)
+│   │   ├── lib/                # env, zod
+│   │   └── styles/index.css    # Tailwind + chỗ đặt design token
 │   ├── mocks/                  # API giả bằng MSW (dev và test)
 │   ├── test/                   # Cấu hình test, helper axe
 │   ├── entry-server.tsx        # Entry dùng khi prerender
-│   └── main.tsx                # Entry trình duyệt
+│   └── main.tsx                # Entry trình duyệt: bật API giả, gắn QueryClientProvider
 ├── compose.yml
-├── Dockerfile                  # Multi-stage: dev, build, prod
+├── Dockerfile                  # Multi-stage: base, deps, dev, build, prod
 ├── eslint.config.js
 ├── index.html
 ├── playwright.config.ts
@@ -212,115 +189,42 @@ npm run dev
 └── vite.config.ts              # Cấu hình Vite, Vitest, alias @, tách chunk
 ```
 
-Luật phụ thuộc: `pages/` và `features/` được import `shared/`. `shared/` không import `pages/` hay `features/`. Chỉ `app/` lắp ráp mọi thứ lại với nhau.
-
-Alias `@/` trỏ tới `src/`, ví dụ `import { Button } from '@/shared/ui/Button'`.
+Alias `@/` trỏ tới `src/`, ví dụ `import { apiFetch } from '@/shared/api/client'`.
 
 ---
 
-## 6. Thêm trang mới
-
-### Trang công khai (có SEO)
-
-1. Tạo component trong `src/pages/ten-trang/TenTrangPage.tsx`.
-2. Khai báo route trong `src/app/router.tsx`:
-
-   ```tsx
-   const pricingRoute = createRoute({
-     getParentRoute: () => rootRoute,
-     path: '/pricing',
-     component: lazyRouteComponent(() => import('@/pages/pricing/PricingPage'), 'PricingPage'),
-   })
-   ```
-
-   Rồi thêm `pricingRoute` vào `rootRoute.addChildren([...])`.
-
-3. Thêm meta vào `publicPages` trong `src/app/seo.ts`:
-
-   ```ts
-   { path: '/pricing', title: `Bảng giá – ${SITE_NAME}`, description: '...', index: true },
-   ```
-
-4. Chạy `npm run build`. File `dist/pricing/index.html` được sinh ra, và trang tự có mặt trong `sitemap.xml`.
-
-### Trang trong ứng dụng (sau đăng nhập, noindex)
-
-Khai báo route con của `appRoute`. Mọi đường dẫn dưới `/app` đều tự được chặn khi chưa đăng nhập và tự có `noindex`:
-
-```tsx
-const settingsRoute = createRoute({
-  getParentRoute: () => appRoute,
-  path: '/settings',
-  component: lazyRouteComponent(() => import('@/features/settings/SettingsPage'), 'SettingsPage'),
-})
-```
-
-Rồi thêm vào `appRoute.addChildren([dashboardRoute, settingsRoute])`.
-
-### Link giữa các trang
-
-Dùng `Link` trong `@/shared/ui/Link`. Nó render thẻ `<a href>` thật (crawler đọc được) và chuyển trang không tải lại. `href` được kiểm tra kiểu theo danh sách route, nên gõ sai đường dẫn sẽ báo lỗi ngay trong editor.
-
-```tsx
-<Link href="/terms">Điều khoản</Link>
-<Link href="/login" variant="primary">Dùng thử</Link>
-```
-
-Mỗi trang là một chunk JavaScript riêng nhờ `lazyRouteComponent`. Màn nặng (PDF.js, biểu đồ, editor) luôn nên làm theo cách này.
-
----
-
-## 7. SEO và prerender
-
-### Cách hoạt động
+## 6. SEO và prerender
 
 `npm run build` chạy ba bước:
 
 1. `vite build` sinh bundle cho trình duyệt vào `dist/`.
 2. `vite build --ssr src/entry-server.tsx` sinh bản render dùng lúc build.
-3. `node scripts/prerender.ts` render từng trang trong `publicPages` thành HTML và ghi vào `dist/`.
+3. `node scripts/prerender.ts` render trang chủ thành HTML và ghi vào `dist/`.
 
-Kết quả:
+| File               | Dùng cho                                                    |
+| ------------------ | ----------------------------------------------------------- |
+| `dist/index.html`  | Trang chủ, có sẵn title, description, canonical, Open Graph |
+| `dist/404.html`    | Trang không tìm thấy, HTML thuần, trả mã 404 thật           |
+| `dist/sitemap.xml` | Danh sách trang cho công cụ tìm kiếm                        |
+| `dist/robots.txt`  | Trỏ tới sitemap                                             |
 
-| File                                                                | Dùng cho                                         |
-| ------------------------------------------------------------------- | ------------------------------------------------ |
-| `dist/index.html`, `dist/terms/index.html`, `dist/login/index.html` | Trang công khai, có sẵn nội dung và meta         |
-| `dist/app-shell.html`                                               | Khung rỗng có `noindex`, trả về cho mọi `/app/*` |
-| `dist/404.html`                                                     | Trang không tìm thấy, trả mã 404 thật            |
-| `dist/sitemap.xml`                                                  | Chỉ chứa trang có `index: true`                  |
-| `dist/robots.txt`                                                   | Chặn `/app`, trỏ tới sitemap                     |
+Crawler và mạng xã hội (Facebook, Zalo) thường không chạy JavaScript, nên chúng đọc thẳng meta trong HTML này. Chữ Hello world lấy từ API lúc chạy, nên HTML tĩnh chỉ có trạng thái "Đang tải…". Nội dung muốn crawler đọc được thì viết thẳng trong component, không lấy từ API.
 
-Crawler và mạng xã hội (Facebook, Zalo) thường không chạy JavaScript, nên chúng đọc thẳng HTML này. Khi người dùng mở trang, React vẽ lại cùng nội dung và từ đó trang chạy như SPA.
-
-### Kiểm tra nhanh
+Kiểm tra nhanh:
 
 ```bash
 npm run build && npm run preview
 ```
 
 ```bash
-curl -s http://localhost:4173/terms | grep -E "<title>|description|canonical"
+curl -s http://localhost:4173/ | grep -E "<title>|description|canonical"
 ```
-
-### Thêm ảnh Open Graph
-
-Đặt ảnh 1200×630 vào `public/og.png`, rồi trong `scripts/prerender.ts` (hàm `headTags`) thêm:
-
-```ts
-tags.push(`<meta property="og:image" content="${siteUrl}/og.png" />`)
-```
-
-### Ba lớp noindex cho `/app`
-
-1. Thẻ `<meta name="robots" content="noindex">` trong `app-shell.html`.
-2. Header `X-Robots-Tag: noindex` trong `public/_headers`.
-3. `Disallow: /app` trong `robots.txt`.
 
 `VITE_SITE_URL` phải là domain thật khi build bản production, vì canonical và sitemap dùng giá trị này.
 
 ---
 
-## 8. Gọi API
+## 7. Gọi API
 
 Mọi lời gọi backend đi qua `apiFetch` trong `src/shared/api/client.ts`. ESLint chặn dùng `fetch` trực tiếp ngoài thư mục này.
 
@@ -369,100 +273,25 @@ Khi đã có backend thật, đặt `VITE_ENABLE_MOCKS=false`.
 
 ---
 
-## 9. Form và validate
+## 8. Giao diện và lib cài sẵn
 
-Xem ví dụ đầy đủ ở `src/features/auth/LoginForm.tsx`. Cách làm:
+Đặt design token của dự án trong `@theme` của `src/shared/styles/index.css`. Mỗi biến sinh ra class Tailwind tương ứng, ví dụ `--color-primary` cho `bg-primary`, `text-primary`, `border-primary`. Prettier tự sắp xếp class Tailwind khi định dạng.
 
-1. Khai báo schema Zod. Luôn import `z` từ `@/shared/lib/zod`, không import thẳng từ `'zod'` (lý do ở [mục 18](#18-ghi-chú-về-lựa-chọn-kỹ-thuật)).
-2. `useForm` với `zodResolver(schema)`.
-3. Bọc `TextField` trong `Controller`, truyền `errorMessage={fieldState.error?.message}`.
+Các lib đã cài nhưng chưa nối vào code, dùng khi cần:
 
-`TextField` tự nối label, mô tả và lỗi với input, nên trình đọc màn hình đọc đúng. Nên tách form thành component thuần, chỉ nhận `onSubmit`, để test dễ như trong `LoginForm.test.tsx`.
+| Lib                   | Dùng cho                                                         |
+| --------------------- | ---------------------------------------------------------------- |
+| TanStack Router       | Định tuyến khi app có nhiều trang                                |
+| React Aria Components | Component accessible (Button, Dialog, Select...), tự lo bàn phím |
+| React Hook Form + Zod | Form và validate. Import `z` từ `@/shared/lib/zod`               |
+| lucide-react          | Icon                                                             |
+| Motion                | Animation                                                        |
 
----
-
-## 10. Giao diện, accessibility, animation
-
-### Design token
-
-Sửa trong `@theme` của `src/shared/styles/index.css`. Mỗi biến sinh ra class Tailwind tương ứng, ví dụ `--color-primary` cho `bg-primary`, `text-primary`, `border-primary`. Không hardcode mã màu trong component.
-
-Prettier tự sắp xếp class Tailwind khi định dạng.
-
-### Component
-
-`src/shared/ui/` bọc React Aria Components và áp style Tailwind. React Aria xử lý bàn phím, focus, ARIA và trạng thái. Style theo trạng thái dùng variant `data-*`:
-
-```tsx
-className =
-  'bg-primary data-hovered:bg-primary-hover data-pressed:bg-primary-pressed data-focus-visible:outline-2'
-```
-
-Dùng `onPress` thay `onClick` cho `Button`.
-
-Khi cần component mới (Dialog, Select, Slider, DropZone, Toast...), lấy từ `react-aria-components`, bọc vào `shared/ui/` với style của dự án, rồi viết test có kiểm tra axe như `Button.test.tsx`.
-
-### Accessibility có sẵn
-
-- Link "Bỏ qua tới nội dung chính" (hiện khi bấm Tab).
-- Vòng focus rõ ràng cho người dùng bàn phím.
-- Vùng `aria-live` cho trạng thái thay đổi (xem `DashboardPage`).
-- Icon trang trí có `aria-hidden`.
-- Kiểm tra axe trong unit test (`src/test/axe.ts`) và e2e (`@axe-core/playwright`, chuẩn WCAG 2 A/AA, gồm độ tương phản màu).
-
-Công cụ chỉ bắt được một phần lỗi. Hãy tự thử: đi hết luồng bằng Tab, Enter, Space, và nghe bằng VoiceOver hoặc NVDA.
-
-### Animation
-
-Dùng `Reveal` trong `@/shared/ui/Reveal` cho hiệu ứng khi cuộn tới:
-
-```tsx
-<Reveal delay={0.1}>
-  <Card />
-</Reveal>
-```
-
-- Chỉ dịch chuyển vị trí, không làm mờ nội dung, nên chữ luôn có trong HTML prerender.
-- Tự tắt khi người dùng bật "giảm chuyển động" trong hệ điều hành.
-- Thư viện Motion chỉ tải ở trang dùng `Reveal`. Màn `/app` không phải tải nó.
-- Hiệu ứng nhỏ như hover, chuyển màu thì dùng class Tailwind `transition`, không cần Motion.
+Accessibility được kiểm tra bằng axe trong unit test (`src/test/axe.ts`) và e2e (`@axe-core/playwright`, chuẩn WCAG 2 A/AA, gồm độ tương phản màu). Công cụ chỉ bắt được một phần lỗi. Hãy tự thử: đi hết luồng bằng Tab, Enter, Space, và nghe bằng VoiceOver hoặc NVDA.
 
 ---
 
-## 11. Gắn xác thực thật
-
-Template không có xác thực thật. Nó có một **chỗ cắm**: interface `AuthClient` trong `src/shared/auth/types.ts`.
-
-```ts
-interface AuthClient {
-  getState(): AuthState // { status: 'anonymous' } | { status: 'authenticated', user }
-  signIn(email: string): Promise<void>
-  signOut(): Promise<void>
-  subscribe(listener: () => void): () => void
-}
-```
-
-Mặc định `src/main.tsx` dùng `createDemoAuth()`: nhập email nào cũng đăng nhập được, lưu trong `sessionStorage`. **Không dùng bản demo cho production.**
-
-Router (`beforeLoad` của `/app`), `useAuth()` và các màn hình chỉ biết interface này. Để gắn xác thực thật:
-
-1. Tạo file mới, ví dụ `src/shared/auth/supertokensAuth.ts`, trả về một object đúng `AuthClient`.
-2. Bên trong, gọi SDK của dịch vụ bạn chọn: kiểm tra phiên, gửi mã OTP, xác nhận mã, đăng xuất. Mỗi khi trạng thái đổi thì gọi các `listener` đã `subscribe`.
-3. Trong `src/main.tsx`, thay `createDemoAuth()` bằng client mới.
-4. Nếu luồng đăng nhập có nhiều bước (ví dụ nhập email rồi nhập mã OTP), mở rộng `AuthClient` với các hàm cần thiết và sửa `LoginPage`.
-
-Gợi ý theo trường hợp:
-
-- **SuperTokens (email OTP):** dùng SDK frontend chính thức của SuperTokens. Phiên nằm trong cookie httpOnly, nên `apiFetch` đã gửi kèm cookie sẵn. Xem cách gọi trong tài liệu SuperTokens cho đúng phiên bản bạn cài.
-- **Cloudflare Access (trang admin):** Cloudflare đã chặn ở cổng vào, nên `getState()` chỉ cần gọi một endpoint backend trả về người dùng hiện tại. `signIn` và `signOut` chuyển trang tới URL của Access.
-
-Dù dùng dịch vụ nào, **backend vẫn phải tự kiểm tra quyền**. Chặn ở frontend chỉ là để trải nghiệm tốt hơn, không phải lớp bảo mật.
-
-Sau đăng nhập, `LoginPage` chuyển về `?redirect=...`. Hàm `safeRedirect` chỉ chấp nhận đường dẫn nội bộ để tránh lỗ hổng open redirect.
-
----
-
-## 12. Biến môi trường
+## 9. Biến môi trường
 
 Sao chép `.env.example` thành `.env`. Biến khai báo kiểu ở `src/vite-env.d.ts` và được kiểm tra ở `src/shared/lib/env.ts`.
 
@@ -478,7 +307,7 @@ Thêm biến mới: thêm vào `.env.example`, `src/vite-env.d.ts` và `src/shar
 
 ---
 
-## 13. Test
+## 10. Test
 
 ### Unit và component (Vitest)
 
@@ -495,7 +324,7 @@ npm run test:watch
 
 ### E2E (Playwright)
 
-Test chạy trên bản build:
+Test chạy trên bản build (build với `VITE_ENABLE_MOCKS=true` để có API giả):
 
 ```bash
 npx playwright install
@@ -505,7 +334,7 @@ npx playwright install
 npm run build && npm run test:e2e
 ```
 
-Bộ e2e có sẵn kiểm tra: HTML prerender có nội dung, chuyển trang, chặn `/app` khi chưa đăng nhập, form dùng được bằng bàn phím, không có lỗi axe, không có lỗi console (gồm vi phạm CSP).
+Bộ e2e có sẵn kiểm tra: HTML prerender có meta SEO, trang hiện chữ Hello world lấy từ API giả, không có lỗi axe, không có lỗi console (gồm vi phạm CSP).
 
 Chạy e2e trong container DEV (đang chạy `docker compose up dev`), không cần cài trình duyệt trên máy. Image DEV dựng từ image Playwright nên có sẵn Chromium, Firefox, WebKit:
 
@@ -527,7 +356,7 @@ Phiên bản image Playwright (ở lệnh trên và `ARG PLAYWRIGHT_VERSION` tro
 
 ---
 
-## 14. Docker
+## 11. Docker
 
 Một `Dockerfile` multi-stage:
 
@@ -547,19 +376,19 @@ docker compose up dev
 docker compose up --build prod
 ```
 
-- **DEV:** mount thư mục code vào container để hot reload. `node_modules` nằm trong volume riêng của container. Sau khi sửa `package.json`, chạy `docker compose build dev` rồi `docker compose up dev -V` để cài lại. Chạy e2e trong container bằng `docker compose exec dev sh -c 'npm run build && npm run test:e2e'` (mục 13). `init: true` trong `compose.yml` dọn tiến trình zombie sau mỗi lần chạy, nếu thiếu thì lần chạy sau Vite báo `Found another Vite preview process`.
-- **PROD:** nginx mô phỏng Cloudflare Pages: trang prerender, `/app/*` trả `app-shell.html`, đường dẫn lạ trả 404 thật, header bảo mật giống `public/_headers`.
-- Biến `VITE_*` của PROD truyền qua build-arg, ví dụ:
+- **DEV:** mount thư mục code vào container để hot reload. `node_modules` nằm trong volume riêng của container. Sau khi sửa `package.json`, chạy `docker compose build dev` rồi `docker compose up dev -V` để cài lại. Chạy e2e trong container bằng `docker compose exec dev sh -c 'npm run build && npm run test:e2e'` (mục 10). `init: true` trong `compose.yml` dọn tiến trình zombie sau mỗi lần chạy, nếu thiếu thì lần chạy sau Vite báo `Found another Vite preview process`.
+- **PROD:** nginx mô phỏng Cloudflare Pages: trang prerender, đường dẫn lạ trả 404 thật, header bảo mật giống `public/_headers`. Mặc định bật API giả (`VITE_ENABLE_MOCKS=true`) để trang Hello world chạy được ngay. Riêng `connect-src` trong `docker/security-headers.inc` cho phép thêm `http://localhost:8000` (`VITE_API_URL` mặc định), vì CSP chặn request tới API khác domain kể cả khi API giả đã bật.
+- Biến `VITE_*` của PROD truyền qua build-arg, ví dụ khi đã có backend thật:
 
   ```bash
-  VITE_API_URL=https://api.example.com VITE_SITE_URL=https://example.com docker compose build prod
+  VITE_API_URL=https://api.example.com VITE_SITE_URL=https://example.com VITE_ENABLE_MOCKS=false docker compose build prod
   ```
 
-Docker PROD dùng để chạy thử. Bản thật deploy lên Cloudflare Pages (mục 15).
+Docker PROD dùng để chạy thử. Bản thật deploy lên Cloudflare Pages (mục 12).
 
 ---
 
-## 15. Deploy lên Cloudflare Pages
+## 12. Deploy lên Cloudflare Pages
 
 1. Cloudflare Dashboard → **Workers & Pages → Create → Pages → Connect to Git**, chọn repo.
 2. Cấu hình build:
@@ -584,18 +413,15 @@ Docker PROD dùng để chạy thử. Bản thật deploy lên Cloudflare Pages 
 
 Sau lần deploy đầu, kiểm tra trên domain thật:
 
-- `/` và `/terms` trả HTML có nội dung (xem nguồn trang).
-- `/app/bat-ky` trả trang có `noindex`, header `X-Robots-Tag: noindex`.
+- `/` trả HTML có meta SEO (xem nguồn trang).
 - `/duong-dan-la` trả mã 404.
 - Không có lỗi CSP trong console.
-
-`public/_redirects` dùng quy tắc rewrite `200` để trả `app-shell.html` cho `/app/*`. Hành vi này đã được kiểm tra bằng nginx trong Docker, nhưng chưa kiểm tra trên Cloudflare Pages thật. Hãy xác nhận ở lần deploy đầu.
 
 Mỗi pull request sẽ có một bản Preview riêng trên Cloudflare Pages, rất tiện để review.
 
 ---
 
-## 16. CI và cập nhật dependency
+## 13. CI và cập nhật dependency
 
 `.github/workflows/ci.yml` chạy trên mọi PR và mỗi lần push lên `main`:
 
@@ -611,7 +437,7 @@ Nên bật branch protection cho `main` để bắt buộc các job này xanh tr
 
 ---
 
-## 17. Quy ước code
+## 14. Quy ước code
 
 | Quy ước                                                       | Kiểm tra bằng                  |
 | ------------------------------------------------------------- | ------------------------------ |
@@ -620,29 +446,26 @@ Nên bật branch protection cho `main` để bắt buộc các job này xanh tr
 | Hook React đúng luật                                          | ESLint `react-hooks`           |
 | File component chỉ export component (để hot reload chạy đúng) | ESLint `react-refresh`         |
 | Định dạng code thống nhất                                     | Prettier, CI `format:check`    |
-| `shared/` không import `pages/` hay `features/`               | Review                         |
 | Màu và khoảng cách lấy từ token                               | Review                         |
-| Màn nặng dùng `lazyRouteComponent`                            | Review                         |
-| Component mới trong `shared/ui/` có test axe                  | Review                         |
+| Component mới có test axe                                     | Review                         |
 
 VS Code: cài các extension được gợi ý khi mở dự án (`.vscode/extensions.json`). Code được tự định dạng và sửa lỗi ESLint khi lưu.
 
 ---
 
-## 18. Ghi chú về lựa chọn kỹ thuật
+## 15. Ghi chú về lựa chọn kỹ thuật
 
 - **TypeScript 6.0, chưa lên 7.** TypeScript 7 đã ra, nhưng typescript-eslint hiện chỉ hỗ trợ dưới 6.1. Lên 7 khi typescript-eslint hỗ trợ.
 - **Không dùng `eslint-plugin-jsx-a11y`.** Plugin này không có bản mới từ 10/2024 và không hỗ trợ ESLint 10. Accessibility được kiểm tra bằng axe-core trong unit test và e2e, và cả hai đều được duy trì tích cực.
 - **Zod chạy chế độ `jitless`.** Zod 4 thử dùng `eval` để validate nhanh hơn, nhưng CSP của site chặn `eval` và trình duyệt báo lỗi. `src/shared/lib/zod.ts` tắt việc này, nên mọi nơi phải import `z` từ file đó.
-- **Zod không nằm trong bundle chính.** `env.ts` và `validateSearch` của `/login` cố ý không dùng Zod, để trang không có form không phải tải Zod.
-- **Prerender rồi vẽ lại, không hydrate.** Trình duyệt dùng `createRoot` thay vì `hydrateRoot`. Cách này đơn giản và tránh lỗi lệch HTML giữa hai lần render. Đổi lại React vẽ lại toàn bộ trang một lần lúc tải. `main.tsx` chờ tải xong code của trang hiện tại (`router.load()`) rồi mới vẽ, nên trang không nháy trắng.
-- **Định tuyến khai báo bằng code**, không theo file (file-based routing). Toàn bộ route nằm trong `src/app/router.tsx`, dễ đọc cho người mới. Nếu số trang lớn, có thể chuyển sang file-based routing của TanStack Router.
+- **`env.ts` không dùng Zod**, để bundle chính nhỏ.
+- **Prerender rồi vẽ lại, không hydrate.** Trình duyệt dùng `createRoot` thay vì `hydrateRoot`. Cách này đơn giản và tránh lỗi lệch HTML giữa hai lần render. HTML prerender có trạng thái "Đang tải…", trùng với lần vẽ đầu trên trình duyệt, nên trang không nháy.
 - **Tách chunk thư viện** (`vite.config.ts`): React, TanStack, React Aria, Motion, form nằm ở các file riêng. Khi bạn sửa code app, trình duyệt không phải tải lại thư viện.
 - **`mockServiceWorker.js` có trong bản build** nhưng chỉ được đăng ký khi `VITE_ENABLE_MOCKS=true`.
 
 ---
 
-## 19. Release chuyên nghiệp (Changesets)
+## 16. Release chuyên nghiệp (Changesets)
 
 Template dùng **Changesets** để quản lý version và changelog theo chuẩn release:
 
@@ -665,7 +488,7 @@ Lệnh liên quan:
 - `npm run version-packages`: áp changeset vào `package.json` + changelog
 - `npm run release`: publish/tag qua Changesets action
 
-## 20. Xử lý sự cố
+## 17. Xử lý sự cố
 
 | Triệu chứng                                                    | Cách xử lý                                                                                                                                   |
 | -------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -673,11 +496,12 @@ Lệnh liên quan:
 | Docker DEV sửa file không thấy cập nhật                        | `compose.yml` đã bật `VITE_USE_POLLING=true`. Kiểm tra file nằm trong thư mục được mount                                                     |
 | Docker DEV báo thiếu package sau khi thêm dependency           | `docker compose build dev` rồi `docker compose up dev -V`                                                                                    |
 | `npm ci` báo thiếu binding của Rolldown hoặc Tailwind trên máy | Xóa `node_modules` rồi chạy `npm ci` lại. Nếu vẫn lỗi: `npm install` để npm bổ sung package cho nền tảng của bạn                             |
-| Trang `/app` gọi API bị chặn                                   | Thêm domain API vào `connect-src` trong `public/_headers`                                                                                    |
+| Trang báo "Không tải được dữ liệu."                            | Chưa bật API giả (`VITE_ENABLE_MOCKS=true`) hoặc backend ở `VITE_API_URL` chưa chạy                                                          |
+| Gọi API bị chặn, console báo vi phạm `connect-src`             | Thêm domain API vào `connect-src` trong `public/_headers`                                                                                    |
 | Console báo vi phạm CSP                                        | Thư viện mới dùng `eval` hoặc script inline. Tìm cấu hình tắt tính năng đó, không nới CSP                                                    |
 | Console báo `[mock] Không bật được API giả (MSW)`              | Trình duyệt chặn Service Worker (chế độ riêng tư, trình duyệt nhúng). App vẫn chạy nhưng không có API giả. Mở bằng cửa sổ trình duyệt thường |
 | Cổng 5173 hoặc 8080 đang bận                                   | Đổi cổng bên trái trong `compose.yml`, ví dụ `'5174:5173'`                                                                                   |
-| E2E không tìm thấy trình duyệt                                 | `npx playwright install` hoặc chạy e2e bằng image Playwright (mục 13)                                                                        |
+| E2E không tìm thấy trình duyệt                                 | `npx playwright install` hoặc chạy e2e bằng image Playwright (mục 10)                                                                        |
 
 ---
 

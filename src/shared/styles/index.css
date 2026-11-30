@@ -1,37 +1,6 @@
 @import 'tailwindcss';
 
 /*
- * Design token. Đổi màu, font, bo góc tại đây; Tailwind tự sinh class tương ứng
- * (ví dụ --color-primary -> bg-primary, text-primary, border-primary).
+ * Đặt design token của dự án ở đây (màu, font, bo góc...), Tailwind tự sinh class tương ứng.
+ * Ví dụ: @theme { --color-primary: #2152c4; } -> bg-primary, text-primary, border-primary.
  */
-@theme {
-  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-
-  --color-primary: #2152c4;
-  --color-primary-hover: #1b45a6;
-  --color-primary-pressed: #163a8a;
-  --color-on-primary: #ffffff;
-
-  --color-success: #127a3e;
-  --color-success-container: #e6f4ea;
-  --color-danger: #b3261e;
-
-  --color-canvas: #f6f7f9;
-  --color-surface: #ffffff;
-  --color-ink: #1a1c1e;
-  --color-ink-muted: #51575e;
-  --color-border: #d9dee5;
-
-  --radius-control: 8px;
-}
-
-@layer base {
-  html {
-    @apply bg-canvas font-sans text-ink antialiased;
-  }
-
-  /* Vòng focus rõ ràng cho người dùng bàn phím. */
-  :focus-visible {
-    @apply outline-2 outline-offset-2 outline-primary;
-  }
-}

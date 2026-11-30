@@ -1,10 +1,9 @@
+import { QueryClientProvider } from '@tanstack/react-query'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 
 import { App } from '@/app/App'
 import { createQueryClient } from '@/app/queryClient'
-import { createAppRouter } from '@/app/router'
-import { createDemoAuth } from '@/shared/auth/demoAuth'
 import { env } from '@/shared/lib/env'
 
 import '@/shared/styles/index.css'
@@ -24,21 +23,14 @@ async function enableMocking() {
 async function start() {
   await enableMocking()
 
-  const queryClient = createQueryClient()
-  // Chỗ cắm xác thực: thay createDemoAuth() bằng client thật (xem README).
-  const auth = createDemoAuth()
-  const router = createAppRouter({ context: { auth, queryClient } })
-
-  // Tải xong code của trang hiện tại rồi mới vẽ, để HTML prerender không bị nháy trắng.
-  await router.load()
-
   const container = document.getElementById('root')
   if (!container) throw new Error('Không tìm thấy #root trong index.html')
 
-  // Trang prerender đã có HTML sẵn; React vẽ lại toàn bộ với cùng nội dung.
   createRoot(container).render(
     <StrictMode>
-      <App router={router} queryClient={queryClient} auth={auth} />
+      <QueryClientProvider client={createQueryClient()}>
+        <App />
+      </QueryClientProvider>
     </StrictMode>,
   )
 }

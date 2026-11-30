@@ -6,4 +6,6 @@ import { env } from '@/shared/lib/env'
 export const apiUrl = (path: string) => new URL(path, env.VITE_API_URL).toString()
 
 /** API giả dùng chung cho dev (trình duyệt) và test (Node). Thêm endpoint mới tại đây. */
-export const handlers = [http.get(apiUrl('/health'), () => HttpResponse.json({ status: 'ok' }))]
+export const handlers = [
+  http.get(apiUrl('/hello'), () => HttpResponse.json({ message: 'Hello world' })),
+]
