@@ -1,21 +1,17 @@
 /**
- * Prerender trang công khai thành HTML tĩnh sau `vite build`.
- * Sinh ra trong dist/:
- * - index.html, terms/index.html, login/index.html... (có sẵn nội dung và meta SEO)
- * - app-shell.html: khung rỗng có noindex cho mọi đường dẫn /app/*
- * - 404.html: trang không tìm thấy (Cloudflare Pages trả mã 404 thật)
+ * Prerender sau `vite build`. Sinh ra trong dist/:
+ * - index.html: trang chủ, có sẵn meta SEO (title, description, canonical, Open Graph)
+ * - 404.html: trang không tìm thấy, HTML thuần không cần JavaScript (Cloudflare Pages trả mã 404 thật)
  * - sitemap.xml và robots.txt
  */
-import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
-import { dirname, join, resolve } from 'node:path'
+import { readFile, rm, writeFile } from 'node:fs/promises'
+import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
 type PageMeta = { title: string; description?: string; index: boolean }
-type PublicPage = PageMeta & { path: string }
 type ServerEntry = {
-  render(url: string): Promise<string>
-  publicPages: PublicPage[]
-  appMeta: PageMeta
+  render(): string
+  homeMeta: PageMeta
   notFoundMeta: PageMeta
   siteUrl: string
 }
@@ -64,38 +60,37 @@ function buildPage(meta: PageMeta, appHtml: string, path?: string): string {
     .replace('<!--app-html-->', appHtml)
 }
 
-async function write(relativePath: string, content: string) {
-  const file = join(dist, relativePath)
-  await mkdir(dirname(file), { recursive: true })
-  await writeFile(file, content)
-  console.log(`  dist/${relativePath}`)
+async function write(file: string, content: string) {
+  await writeFile(join(dist, file), content)
+  console.log(`  dist/${file}`)
 }
 
 console.log('Prerender:')
 
-for (const page of server.publicPages) {
-  const html = await server.render(page.path)
-  const file = page.path === '/' ? 'index.html' : `${page.path.slice(1)}/index.html`
-  await write(file, buildPage(page, html, page.path))
-}
+await write('index.html', buildPage(server.homeMeta, server.render(), '/'))
 
-await write('app-shell.html', buildPage(server.appMeta, ''))
-await write('404.html', buildPage(server.notFoundMeta, await server.render('/__not-found__')))
+// Trang 404 không chạy React (app chỉ có trang chủ), nên bỏ script của app.
+const notFoundHtml =
+  '<main class="grid min-h-dvh place-items-center text-center"><div>' +
+  '<h1 class="text-3xl">Không tìm thấy trang</h1>' +
+  '<p class="mt-4"><a class="underline" href="/">Về trang chủ</a></p></div></main>'
+await write(
+  '404.html',
+  buildPage(server.notFoundMeta, notFoundHtml)
+    .replace(/\s*<script type="module"[^>]*><\/script>/g, '')
+    .replace(/\s*<link rel="modulepreload"[^>]*>/g, ''),
+)
 
-const indexedPages = server.publicPages.filter((page) => page.index)
 await write(
   'sitemap.xml',
   [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-    ...indexedPages.map((page) => `  <url><loc>${siteUrl}${page.path}</loc></url>`),
+    `  <url><loc>${siteUrl}/</loc></url>`,
     '</urlset>',
     '',
   ].join('\n'),
 )
-await write(
-  'robots.txt',
-  ['User-agent: *', 'Disallow: /app', `Sitemap: ${siteUrl}/sitemap.xml`, ''].join('\n'),
-)
+await write('robots.txt', ['User-agent: *', `Sitemap: ${siteUrl}/sitemap.xml`, ''].join('\n'))
 
 await rm(ssrDir, { recursive: true, force: true })

@@ -9,4 +9,3 @@ public/mockServiceWorker.js
 docker/*.inc
 docker/*.conf
 public/_headers
-public/_redirects

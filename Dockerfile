@@ -30,7 +30,7 @@ FROM deps AS build
 # Biến VITE_* được đóng vào bundle lúc build, nên truyền bằng build-arg.
 ARG VITE_API_URL=http://localhost:8000
 ARG VITE_SITE_URL=http://localhost:8080
-ARG VITE_ENABLE_MOCKS=false
+ARG VITE_ENABLE_MOCKS=true
 ENV VITE_API_URL=${VITE_API_URL} \
     VITE_SITE_URL=${VITE_SITE_URL} \
     VITE_ENABLE_MOCKS=${VITE_ENABLE_MOCKS}

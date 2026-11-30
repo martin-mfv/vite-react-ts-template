@@ -1,20 +1,20 @@
-import { QueryClientProvider, type QueryClient } from '@tanstack/react-query'
-import { RouterProvider } from '@tanstack/react-router'
+import { useQuery } from '@tanstack/react-query'
 
-import { AuthProvider } from '@/shared/auth/AuthProvider'
-import type { AuthClient } from '@/shared/auth/types'
+import { helloQuery } from '@/shared/api/hello'
 
-import type { AppRouter } from './router'
+/** Trang Hello world: chữ lấy từ API (API giả MSW khi VITE_ENABLE_MOCKS=true). */
+export function App() {
+  const { data, isPending, isError } = useQuery(helloQuery)
 
-type AppProps = { router: AppRouter; queryClient: QueryClient; auth: AuthClient }
-
-/** Gốc của ứng dụng: gắn các provider dùng chung. Dùng cho cả trình duyệt và prerender. */
-export function App({ router, queryClient, auth }: AppProps) {
   return (
-    <QueryClientProvider client={queryClient}>
-      <AuthProvider client={auth}>
-        <RouterProvider router={router} />
-      </AuthProvider>
-    </QueryClientProvider>
+    <main className="grid min-h-dvh place-items-center">
+      {isPending ? (
+        <p>Đang tải…</p>
+      ) : isError ? (
+        <p role="alert">Không tải được dữ liệu.</p>
+      ) : (
+        <h1 className="text-3xl">{data.message}</h1>
+      )}
+    </main>
   )
 }

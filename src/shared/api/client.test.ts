@@ -8,7 +8,7 @@ import { ApiError, apiFetch } from './client'
 
 describe('apiFetch', () => {
   it('trả về dữ liệu JSON khi thành công', async () => {
-    await expect(apiFetch('/health')).resolves.toEqual({ status: 'ok' })
+    await expect(apiFetch('/hello')).resolves.toEqual({ message: 'Hello world' })
   })
 
   it('ném ApiError kèm mã lỗi nghiệp vụ khi backend báo lỗi', async () => {

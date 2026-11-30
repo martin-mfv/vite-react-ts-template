@@ -1,27 +1,23 @@
 /**
- * Entry chỉ dùng lúc build để prerender trang công khai thành HTML tĩnh (scripts/prerender.ts).
+ * Entry chỉ dùng lúc build để prerender trang chủ thành HTML tĩnh (scripts/prerender.ts).
  * Không chạy trên server thật: kết quả là file .html deploy lên Cloudflare Pages.
  */
-import { createMemoryHistory } from '@tanstack/react-router'
+import { QueryClientProvider } from '@tanstack/react-query'
 import { renderToString } from 'react-dom/server'
 
 import { App } from '@/app/App'
 import { createQueryClient } from '@/app/queryClient'
-import { createAppRouter } from '@/app/router'
-import { anonymousAuth } from '@/shared/auth/demoAuth'
 import { env } from '@/shared/lib/env'
 
-export { appMeta, notFoundMeta, publicPages } from '@/app/seo'
+export { homeMeta, notFoundMeta } from '@/app/seo'
 
 export const siteUrl = env.VITE_SITE_URL
 
-export async function render(url: string): Promise<string> {
-  const queryClient = createQueryClient()
-  const router = createAppRouter({
-    context: { auth: anonymousAuth, queryClient },
-    history: createMemoryHistory({ initialEntries: [url] }),
-    scrollRestoration: false,
-  })
-  await router.load()
-  return renderToString(<App router={router} queryClient={queryClient} auth={anonymousAuth} />)
+/** HTML của trang chủ. Chữ lấy từ API lúc chạy, nên HTML tĩnh có trạng thái đang tải. */
+export function render(): string {
+  return renderToString(
+    <QueryClientProvider client={createQueryClient()}>
+      <App />
+    </QueryClientProvider>,
+  )
 }
